@@ -1,0 +1,112 @@
+{
+  "total_images": 1119,
+  "total_domains": 305,
+  "total_objects": 24304,
+  "classes": [
+    "button",
+    "input",
+    "link",
+    "icon_button",
+    "toggle",
+    "select"
+  ],
+  "splits": {
+    "train": {
+      "images": 774,
+      "domains": 213,
+      "objects": 17029,
+      "class_counts": {
+        "button": 3419,
+        "input": 347,
+        "link": 10243,
+        "icon_button": 2292,
+        "toggle": 463,
+        "select": 265
+      }
+    },
+    "val": {
+      "images": 178,
+      "domains": 44,
+      "objects": 3641,
+      "class_counts": {
+        "button": 716,
+        "input": 72,
+        "link": 2183,
+        "icon_button": 497,
+        "toggle": 110,
+        "select": 63
+      }
+    },
+    "test": {
+      "images": 167,
+      "domains": 48,
+      "objects": 3634,
+      "class_counts": {
+        "button": 715,
+        "input": 74,
+        "link": 2181,
+        "icon_button": 487,
+        "toggle": 110,
+        "select": 67
+      }
+    }
+  },
+  "viewport_counts": {
+    "desktop": 757,
+    "mobile": 362
+  },
+  "lang_counts": {
+    "en": 969,
+    "ru": 150
+  },
+  "category_counts": {
+    "news_blogs": 89,
+    "design_systems": 361,
+    "developer_docs": 234,
+    "science_education": 101,
+    "registries_tools": 115,
+    "gov_ngo": 72,
+    "ru_portals": 147
+  },
+  "pipeline_ablation": {
+    "raw_dom_candidates": 33175,
+    "after_css_filter": 27211,
+    "after_occlusion_filter": 24832,
+    "after_dedup_and_pixel_filter": 24304
+  },
+  "coco_scale_overall": {
+    "medium": 17460,
+    "large": 1559,
+    "small": 5285
+  },
+  "coco_scale_by_class": {
+    "button": {
+      "medium": 4131,
+      "large": 615,
+      "small": 104
+    },
+    "input": {
+      "medium": 262,
+      "large": 218,
+      "small": 13
+    },
+    "link": {
+      "medium": 10785,
+      "small": 3205,
+      "large": 617
+    },
+    "icon_button": {
+      "small": 1490,
+      "medium": 1786
+    },
+    "toggle": {
+      "medium": 219,
+      "small": 464
+    },
+    "select": {
+      "medium": 277,
+      "large": 109,
+      "small": 9
+    }
+  }
+}
