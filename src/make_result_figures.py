@@ -100,11 +100,12 @@ def load_preds_by_img(pred_path: Path, conf: float = 0.40) -> Dict[int, List[Tup
 
 
 def main() -> None:
-    base = Path(r"c:\Users\m2213240\Desktop\Учеба.1.1\01_Компьютерное_зрение\tasks\Статья")
-    raw_imgs = base / "data" / "raw" / "images"
-    built_dir = base / "data" / "built"
-    unp = base / "data" / "colab_results" / "unpacked"
-    fig_dir = base / "repo" / "figures"
+    repo_dir = Path(__file__).resolve().parents[1]
+    data_dir = repo_dir.parent / "data"
+    raw_imgs = data_dir / "raw" / "images"
+    built_dir = data_dir / "built"
+    unp = data_dir / "colab_results" / "unpacked"
+    fig_dir = repo_dir / "figures"
     fig_dir.mkdir(parents=True, exist_ok=True)
 
     configure_mpl()
@@ -113,11 +114,11 @@ def main() -> None:
     keys_meta = [
         ("yolo11m_640", "YOLO11m (640)", "#2563eb", "o"),
         ("yolo11m_1280", "YOLO11m (1280)", "#1d4ed8", "s"),
-        ("yolo11m_640_sahi", "YOLO11m (640+SAHI)", "#60a5fa", "^"),
+        ("yolo11m_640_sahi", "YOLO11m (640), с поплиточным выводом", "#60a5fa", "^"),
         ("rtdetr_l_640", "RT-DETR-l (640)", "#16a34a", "D"),
-        ("rtdetr_l_640_sahi", "RT-DETR-l (640+SAHI)", "#86efac", "v"),
+        ("rtdetr_l_640_sahi", "RT-DETR-l (640), с поплиточным выводом", "#86efac", "v"),
         ("rfdetr_base_560", "RF-DETR-Base (560)", "#dc2626", "P"),
-        ("rfdetr_base_560_sahi", "RF-DETR-Base (560+SAHI)", "#f87171", "X"),
+        ("rfdetr_base_560_sahi", "RF-DETR-Base (560), с поплиточным выводом", "#f87171", "X"),
     ]
     metrics = {k: json.loads((unp / "metrics" / f"{k}.json").read_text(encoding="utf-8")) for k, *_ in keys_meta}
 
@@ -156,7 +157,7 @@ def main() -> None:
                 "fps": m["fps"],
             }
         )
-    (base / "repo" / "results" / "benchmark_summary.json").write_text(
+    (repo_dir / "results" / "benchmark_summary.json").write_text(
         json.dumps(summary_rows, ensure_ascii=False, indent=2), encoding="utf-8"
     )
 
@@ -175,20 +176,20 @@ def main() -> None:
     offsets = {
         "yolo11m_640": (6, -12),
         "yolo11m_1280": (7, -2),
-        "yolo11m_640_sahi": (-52, -16),
+        "yolo11m_640_sahi": (-58, -16),
         "rtdetr_l_640": (7, 4),
-        "rtdetr_l_640_sahi": (-86, 6),
+        "rtdetr_l_640_sahi": (-102, 6),
         "rfdetr_base_560": (7, -4),
-        "rfdetr_base_560_sahi": (-98, -14),
+        "rfdetr_base_560_sahi": (-118, -14),
     }
     short_names = {
         "yolo11m_640": "YOLO11m (640)",
         "yolo11m_1280": "YOLO11m (1280)",
-        "yolo11m_640_sahi": "YOLO11m+SAHI",
+        "yolo11m_640_sahi": "YOLO11m (поплит.)",
         "rtdetr_l_640": "RT-DETR-l (640)",
-        "rtdetr_l_640_sahi": "RT-DETR-l+SAHI",
+        "rtdetr_l_640_sahi": "RT-DETR-l (поплит.)",
         "rfdetr_base_560": "RF-DETR-Base (560)",
-        "rfdetr_base_560_sahi": "RF-DETR-Base+SAHI",
+        "rfdetr_base_560_sahi": "RF-DETR-Base (поплит.)",
     }
     for k, *_ in keys_meta:
         m = metrics[k]
@@ -220,17 +221,17 @@ def main() -> None:
     ax1.set_ylim(0.32, 0.465)
     ax1.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:.2f}".replace(".", ",")))
     ax1.set_xlabel("Среднее время вывода на кадр, мс (лог. шкала, Tesla T4)")
-    ax1.set_ylabel("Средняя точность mAP@50")
+    ax1.set_ylabel("Базовая средняя точность (порог 0,50)")
     ax1.set_title("Компромисс «точность — скорость»")
     ax1.grid(True, which="both", linestyle="--", alpha=0.35)
 
-    # Right panel: Per-class AP@50 for 4 key models (+ RT-DETR+SAHI on toggle/select insight!)
+    # Right panel: Per-class AP@50 for 5 key configurations
     bar_models = [
         ("yolo11m_640", "YOLO11m (640)", "#93c5fd"),
         ("yolo11m_1280", "YOLO11m (1280)", "#1d4ed8"),
         ("rtdetr_l_640", "RT-DETR-l (640)", "#16a34a"),
         ("rfdetr_base_560", "RF-DETR-Base (560)", "#dc2626"),
-        ("rtdetr_l_640_sahi", "RT-DETR-l + SAHI", "#86efac"),
+        ("rtdetr_l_640_sahi", "RT-DETR-l (поплит.)", "#86efac"),
     ]
     x = np.arange(len(CLASS_NAMES))
     width = 0.16
@@ -241,7 +242,7 @@ def main() -> None:
     ax2.set_xticklabels([CLASS_RU[c] for c in CLASS_NAMES], fontsize=8)
     ax2.set_ylim(0, 0.62)
     ax2.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:.1f}".replace(".", ",")))
-    ax2.set_ylabel("Средняя точность AP@50 по классам")
+    ax2.set_ylabel("Средняя точность по классам (порог 0,50)")
     ax2.set_title("Качество детекции по отдельным классам")
     ax2.legend(loc="upper right", frameon=True, fontsize=7.2, ncol=2)
     ax2.grid(axis="y", linestyle="--", alpha=0.35)
@@ -297,7 +298,7 @@ def main() -> None:
         ("yolo11m_1280", "YOLO11m (1280)"),
         ("rtdetr_l_640", "RT-DETR-l (640)"),
         ("rfdetr_base_560", "RF-DETR-Base (560)"),
-        ("rtdetr_l_640_sahi", "RT-DETR-l + SAHI"),
+        ("rtdetr_l_640_sahi", "RT-DETR-l (640, поплит.)"),
     ]
     preds_vis = {k: load_preds_by_img(unp / "preds" / f"{k}.json", conf=VIS_CONF) for k, _ in vis_keys}
 
