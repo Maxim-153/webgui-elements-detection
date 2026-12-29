@@ -11,7 +11,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 CLASS_NAMES = ["button", "input", "link", "icon_button", "toggle", "select"]
 CLASS_RU = {
@@ -70,26 +70,18 @@ def make_dataset_samples_figure(raw_dir: Path, built_dir: Path, out_path: Path) 
     desktop = [r for r in all_recs if r["viewport"] == "desktop"]
     mobile = [r for r in all_recs if r["viewport"] == "mobile"]
 
-    def pick_best(cands, score_fn, used_doms):
-        ranked = sorted(
-            [c for c in cands if c["root_domain"] not in used_doms],
-            key=score_fn,
-            reverse=True,
-        )
-        return ranked[0] if ranked else cands[0]
-
     by_id = {r["image_id"]: r for r in all_recs}
-    # Explicitly curated visually verified examples spanning form/selectors, NUST MISIS RU portal, and occlusion-filtered catalog
+    # Explicitly curated visually verified examples spanning form/selects, NUST MISIS RU portal, and occlusion-filtered catalog
     p1 = by_id.get("arxiv_org_807cbcf3_desktop_s0") or desktop[0]
     p2 = by_id.get("misis_ru_6a0e99fb_desktop_s0") or [r for r in desktop if r["lang"] == "ru"][0]
     p3 = by_id.get("pypi_org_6ce7a3aa_desktop_s0") or desktop[1]
     p4 = by_id.get("nplus1_ru_08ae50ca_mobile_s0") or mobile[0]
 
     configure_mpl()
-    # Figure 1a: 2x3 desktop showcase (row 1: raw images, row 2: DOM-annotated images)
+    # Figure 1: 2x3 desktop showcase (row 1: raw images, row 2: DOM-annotated images)
     fig, axes = plt.subplots(2, 3, figsize=(11.5, 5.5), dpi=300)
     titles = [
-        f"Форма и селекторы ({p1['root_domain']})",
+        f"Форма и списки ({p1['root_domain']})",
         f"Университетский портал ({p2['root_domain']})",
         f"Каталог с перекрытием ({p3['root_domain']})",
     ]
@@ -127,7 +119,7 @@ def make_dataset_samples_figure(raw_dir: Path, built_dir: Path, out_path: Path) 
 
 
 def make_scale_and_pipeline_figure(stats_path: Path, out_path: Path) -> None:
-    """Create Figure 2: Class & COCO scale breakdown + 4-stage DOM filtering funnel."""
+    """Create Figure 3: Class & COCO scale breakdown + 4-stage DOM filtering funnel."""
     stats = json.loads(stats_path.read_text(encoding="utf-8"))
     configure_mpl()
 

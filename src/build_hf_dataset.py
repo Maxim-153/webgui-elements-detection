@@ -81,12 +81,6 @@ def stratified_domain_split(
     split_cls = {s: Counter() for s in SPLIT_TARGETS}
     split_domains: Dict[str, List[str]] = {s: [] for s in SPLIT_TARGETS}
 
-    # Weights emphasize minority classes + overall image balance
-    cls_weights = {
-        c: (1.0 / max(1, total_cls[c])) * (total_imgs / len(CLASS_NAMES))
-        for c in CLASS_NAMES
-    }
-
     for dom in domains_sorted:
         n_d = len(by_domain[dom])
         c_d = dom_cls[dom]

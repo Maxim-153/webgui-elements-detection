@@ -1,8 +1,8 @@
 """Generate Pareto, per-class, detection comparison, and confusion matrix figures.
 
 Produces:
-- fig_detections_compare.png: Side-by-side detections (GT vs YOLO11m@640, YOLO11m@1280, RT-DETR-l@640, RF-DETR-Base@560, RT-DETR-l+SAHI) on unseen test screenshots.
-- fig_mobile_detections.png: Mobile test screenshot comparison across the 3 architectures.
+- fig_detections_desktop.png: Side-by-side detections (GT vs YOLO11m@640, YOLO11m@1280, RT-DETR-l@640, RF-DETR-Base@560, RT-DETR-l+SAHI) on an unseen desktop test screenshot.
+- fig_detections_mobile.png: Mobile test screenshot comparison across the 3 leading configurations (YOLO11m@1280, RT-DETR-l@640, RF-DETR-Base@560).
 - fig_pareto_perclass.png: Accuracy vs Latency Pareto frontier + per-class AP@0.5 grouped bars.
 - fig_confusion_matrix.png: Localized-match confusion matrix (IoU >= 0.50, conf >= 0.50) with crisp counts.
 """
@@ -162,7 +162,7 @@ def main() -> None:
     )
 
     # ------------------------------------------------------------------
-    # FIGURE 3: Accuracy vs Latency Pareto + Per-class AP@0.50 bars
+    # FIGURE 4: Accuracy vs Latency Pareto + Per-class AP@0.50 bars
     # ------------------------------------------------------------------
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.1), dpi=300)
 
@@ -252,9 +252,9 @@ def main() -> None:
     plt.close(fig)
 
     # ------------------------------------------------------------------
-    # FIGURE 4: Localized Confusion Matrices (RT-DETR-l@640 & YOLO11m@1280, conf=0.50)
+    # FIGURE 7: Localized Confusion Matrices (RT-DETR-l@640 & YOLO11m@1280, conf=0.50)
     # ------------------------------------------------------------------
-    fig, axes = plt.subplots(1, 2, figsize=(10.2, 4.1), dpi=300)
+    fig, axes = plt.subplots(1, 2, figsize=(10.2, 4.35), dpi=300)
     for ax, (k, title) in zip(
         axes,
         [("rtdetr_l_640", "RT-DETR-l (640), порог 0,50"), ("yolo11m_1280", "YOLO11m (1280), порог 0,50")],
@@ -266,11 +266,11 @@ def main() -> None:
         ru_labels = [CLASS_RU[c] for c in CLASS_NAMES]
         ax.set_xticks(range(len(CLASS_NAMES)))
         ax.set_yticks(range(len(CLASS_NAMES)))
-        ax.set_xticklabels(ru_labels, rotation=28, ha="right", fontsize=8)
-        ax.set_yticklabels(ru_labels, fontsize=8)
-        ax.set_xlabel("Предсказанный класс")
-        ax.set_ylabel("Истинный класс")
-        ax.set_title(title, fontsize=9.5)
+        ax.set_xticklabels(ru_labels, rotation=28, ha="right", fontsize=9.0)
+        ax.set_yticklabels(ru_labels, fontsize=9.0)
+        ax.set_xlabel("Предсказанный класс", fontsize=9.5)
+        ax.set_ylabel("Истинный класс", fontsize=9.5)
+        ax.set_title(title, fontsize=10.5, pad=6)
         for r in range(len(CLASS_NAMES)):
             for c_idx in range(len(CLASS_NAMES)):
                 val = cm[r, c_idx]
@@ -282,8 +282,8 @@ def main() -> None:
                     label_txt = f"{val}\n(<1%)"
                 else:
                     label_txt = f"{val}\n({pct:.0f}%)"
-                ax.text(c_idx, r, label_txt, ha="center", va="center", color=txt_col, fontsize=7.2)
-    plt.tight_layout()
+                ax.text(c_idx, r, label_txt, ha="center", va="center", color=txt_col, fontsize=8.5)
+    plt.subplots_adjust(wspace=0.28)
     fig.savefig(fig_dir / "fig_confusion_matrix.png", bbox_inches="tight", dpi=300)
     plt.close(fig)
 
